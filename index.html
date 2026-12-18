@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NVMe Radar" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>NVMe Radar BR — Promoções de SSD 500 GB a 1 TB</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bg: '#0b0f19',
+            card: '#111827',
+            border: '#1f2937',
+            accent: '#06b6d4',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    html, body {
+      background-color: #0b0f19;
+      color: #f3f4f6;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #pwaSplash {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #0b0f19;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #pwaSplash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .bottom-nav {
+      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 768px) {
+      .bottom-nav { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-24 md:pb-12">
+
+  <!-- Splash Screen -->
+  <div id="pwaSplash">
+    <div class="w-16 h-16 rounded-2xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center mb-3 animate-pulse">
+      <svg class="w-9 h-9 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="6" width="20" height="12" rx="2"/>
+        <path d="M6 10h2v4H6zM10 10h2v4h-2zM14 10h4"/>
+      </svg>
+    </div>
+    <span class="text-lg font-bold tracking-tight text-white">NVMe Radar BR</span>
+    <span class="text-xs text-gray-400 mt-1">Monitorando ofertas até R$ 500</span>
+  </div>
+
+  <!-- Banner de Instalação PWA -->
+  <div id="installBanner" class="hidden bg-cyan-950/80 border-b border-cyan-500/30 px-4 py-2.5">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+      <div class="text-xs sm:text-sm text-cyan-100">
+        <strong>Instale o NVMe Radar BR</strong> no celular para abrir em tela cheia como app.
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnInstallConfirm" class="bg-cyan-500 hover:bg-cyan-400 text-gray-950 font-semibold text-xs px-3 py-1.5 rounded-lg min-h-[36px]">
+          Instalar
+        </button>
+        <button id="btnInstallDismiss" class="text-cyan-300 hover:text-white text-xs px-2 py-1.5" aria-label="Fechar">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-[#0b0f19]/90 backdrop-blur-md border-b border-gray-800/80">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-cyan-500/30 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="6" width="20" height="12" rx="2"/>
+            <path d="M6 10h2v4H6zM10 10h2v4h-2zM14 10h4"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold text-white leading-tight truncate">NVMe Radar BR</h1>
+          <p class="text-[11px] text-gray-400 leading-tight truncate">SSD NVMe 500 GB–1 TB • até R$ 500</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnHeaderInstall" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 px-3 py-2 rounded-lg transition">
+          Instalar App
+        </button>
+        <button onclick="openModal('favoritesModal')" class="relative inline-flex items-center gap-1.5 text-xs font-medium bg-gray-800/90 hover:bg-gray-700 text-gray-200 border border-gray-700 px-3 py-2 rounded-lg min-h-[40px] transition">
+          <span>★</span>
+          <span class="hidden sm:inline">Favoritos</span>
+          <span id="favCount" class="bg-cyan-500 text-gray-950 font-bold text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+        <button onclick="openModal('alertsModal')" class="relative inline-flex items-center gap-1.5 text-xs font-medium bg-gray-800/90 hover:bg-gray-700 text-gray-200 border border-gray-700 px-3 py-2 rounded-lg min-h-[40px] transition">
+          <span>🔔</span>
+          <span class="hidden sm:inline">Alertas</span>
+          <span id="alertCount" class="bg-emerald-500 text-gray-950 font-bold text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+        <button onclick="openFilterDrawer()" class="md:hidden relative inline-flex items-center gap-1.5 text-xs font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 px-3 py-2 rounded-lg min-h-[40px]">
+          Filtros
+          <span id="activeFilterBadge" class="hidden bg-cyan-500 text-gray-950 font-bold text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Busca rápida -->
+    <div class="max-w-7xl mx-auto px-4 pb-3 flex items-center gap-2">
+      <div class="relative flex-1">
+        <input id="searchInput" type="search" placeholder="Buscar modelo, marca ou loja (ex.: Kingston, NV3, WD Black, 1 TB)..."
+          class="w-full bg-gray-900 border border-gray-800 focus:border-cyan-500 rounded-xl pl-9 pr-3 py-2.5 text-sm text-white placeholder-gray-500 outline-none transition" />
+        <svg class="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+      </div>
+      <select id="sortSelect" class="hidden md:block bg-gray-900 border border-gray-800 rounded-xl px-3 py-2.5 text-sm text-gray-200 outline-none focus:border-cyan-500">
+        <option value="price-asc">Menor preço</option>
+        <option value="cpg-asc">Melhor custo/GB</option>
+        <option value="discount-desc">Maior desconto</option>
+        <option value="read-desc">Maior velocidade</option>
+      </select>
+    </div>
+
+    <!-- Chips rápidos -->
+    <div class="max-w-7xl mx-auto px-4 pb-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <button data-chip="all" class="quick-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition bg-cyan-500 text-gray-950 border-cyan-400">Todos</button>
+      <button data-chip="500" class="quick-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition bg-gray-900 text-gray-300 border-gray-800">500/512 GB</button>
+      <button data-chip="1000" class="quick-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition bg-gray-900 text-gray-300 border-gray-800">1 TB</button>
+      <button data-chip="Gen 4" class="quick-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition bg-gray-900 text-gray-300 border-gray-800">Gen 4</button>
+      <button data-chip="Gen 3" class="quick-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition bg-gray-900 text-gray-300 border-gray-800">Gen 3</button>
+      <button data-chip="under350" class="quick-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition bg-gray-900 text-gray-300 border-gray-800">Até R$ 350</button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 pt-4 space-y-5">
+    <!-- KPIs -->
+    <section class="flex md:grid md:grid-cols-4 gap-3 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1">
+      <div class="snap-start shrink-0 w-[68%] sm:w-[45%] md:w-auto bg-gray-900/90 border border-gray-800 rounded-2xl p-4">
+        <p class="text-[11px] uppercase tracking-wider text-gray-400">Ofertas Encontradas</p>
+        <p id="kpiCount" class="text-2xl font-bold text-white mt-1">0</p>
+      </div>
+      <div class="snap-start shrink-0 w-[68%] sm:w-[45%] md:w-auto bg-gray-900/90 border border-gray-800 rounded-2xl p-4">
+        <p class="text-[11px] uppercase tracking-wider text-gray-400">Menor Preço</p>
+        <p id="kpiMinPrice" class="text-2xl font-bold text-emerald-400 mt-1">R$ 0</p>
+      </div>
+      <div class="snap-start shrink-0 w-[68%] sm:w-[45%] md:w-auto bg-gray-900/90 border border-gray-800 rounded-2xl p-4">
+        <p class="text-[11px] uppercase tracking-wider text-gray-400">Melhor Custo/GB</p>
+        <p id="kpiBestCpg" class="text-2xl font-bold text-cyan-400 mt-1">R$ 0,00</p>
+      </div>
+      <div class="snap-start shrink-0 w-[68%] sm:w-[45%] md:w-auto bg-gray-900/90 border border-gray-800 rounded-2xl p-4">
+        <p class="text-[11px] uppercase tracking-wider text-gray-400">Desconto Médio</p>
+        <p id="kpiAvgDiscount" class="text-2xl font-bold text-amber-400 mt-1">0%</p>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-5 items-start">
+      <!-- Filtros Desktop -->
+      <aside class="hidden md:block bg-gray-900/90 border border-gray-800 rounded-2xl p-4 sticky top-[168px] space-y-5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-white">Filtros</h2>
+          <button onclick="resetFilters()" class="text-xs text-cyan-400 hover:text-cyan-300">Limpar</button>
+        </div>
+        <div id="desktopFiltersMount" class="space-y-4"></div>
+      </aside>
+
+      <!-- Lista de Ofertas -->
+      <section class="md:col-span-3 space-y-4">
+        <div id="offersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+        <div id="emptyState" class="hidden bg-gray-900/60 border border-gray-800 rounded-2xl p-8 text-center">
+          <p class="text-gray-300 font-medium">Nenhum SSD encontrado com esses filtros.</p>
+          <p class="text-sm text-gray-500 mt-1">Tente aumentar o preço máximo ou limpar os filtros.</p>
+          <button onclick="resetFilters()" class="mt-4 bg-cyan-500 text-gray-950 font-semibold text-xs px-4 py-2.5 rounded-xl">Resetar filtros</button>
+        </div>
+
+        <!-- Atalhos de Busca em Tempo Real -->
+        <div class="bg-gray-900/70 border border-gray-800 rounded-2xl p-4">
+          <h3 class="text-sm font-semibold text-white mb-2">Buscar promoções agora nas lojas</h3>
+          <div class="flex flex-wrap gap-2">
+            <a target="_blank" rel="noopener" href="https://www.kabum.com.br/hardware/ssd-2-5/ssd-pcie-nvme" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-2 rounded-lg border border-gray-700">KaBuM!</a>
+            <a target="_blank" rel="noopener" href="https://www.amazon.com.br/s?k=ssd+nvme+1tb" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-2 rounded-lg border border-gray-700">Amazon BR</a>
+            <a target="_blank" rel="noopener" href="https://www.pichau.com.br/hardware/ssd" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-2 rounded-lg border border-gray-700">Pichau</a>
+            <a target="_blank" rel="noopener" href="https://www.terabyteshop.com.br/hardware/ssd" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-2 rounded-lg border border-gray-700">Terabyte</a>
+            <a target="_blank" rel="noopener" href="https://lista.mercadolivre.com.br/ssd-nvme-1tb" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-2 rounded-lg border border-gray-700">Mercado Livre</a>
+            <a target="_blank" rel="noopener" href="https://www.promobit.com.br/buscar?q=ssd+nvme" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-2 rounded-lg border border-gray-700">Promobit</a>
+            <a target="_blank" rel="noopener" href="https://www.pelando.com.br/search?q=ssd+nvme" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-200 px-3 py-2 rounded-lg border border-gray-700">Pelando</a>
+          </div>
+          <p class="text-[11px] text-gray-500 mt-3">* Os valores exibidos no catálogo acima são referências demonstrativas editáveis do mercado brasileiro. Sempre confira o preço e o estoque final na loja.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Gaveta de Filtros Mobile (Bottom Sheet) -->
+  <div id="filterDrawer" class="hidden fixed inset-0 z-50 md:hidden">
+    <div onclick="closeFilterDrawer()" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <div class="absolute bottom-0 left-0 right-0 bg-[#111827] border-t border-gray-700 rounded-t-3xl p-5 max-h-[85vh] overflow-y-auto space-y-5">
+      <div class="w-12 h-1.5 bg-gray-700 rounded-full mx-auto -mt-1 mb-2"></div>
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-white">Filtros & Ordenação</h2>
+        <button onclick="resetFilters()" class="text-xs font-medium text-cyan-400">Limpar tudo</button>
+      </div>
+      <div>
+        <label class="block text-xs text-gray-400 mb-1.5">Ordenar por</label>
+        <select id="sortSelectMobile" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3 py-3 text-sm text-white outline-none">
+          <option value="price-asc">Menor preço</option>
+          <option value="cpg-asc">Melhor custo/GB</option>
+          <option value="discount-desc">Maior desconto</option>
+          <option value="read-desc">Maior velocidade</option>
+        </select>
+      </div>
+      <div id="mobileFiltersMount" class="space-y-4"></div>
+      <button onclick="closeFilterDrawer()" class="w-full bg-cyan-500 hover:bg-cyan-400 text-gray-950 font-bold text-sm py-3.5 rounded-xl min-h-[48px]">
+        Ver resultados
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Favoritos -->
+  <div id="favoritesModal" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center">
+    <div onclick="closeModal('favoritesModal')" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <div class="relative w-full md:max-w-lg bg-[#111827] border-t md:border border-gray-700 rounded-t-3xl md:rounded-2xl p-5 max-h-[82vh] overflow-y-auto">
+      <div class="w-12 h-1.5 bg-gray-700 rounded-full mx-auto mb-3 md:hidden"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base font-bold text-white">★ SSDs Favoritos</h2>
+        <button onclick="closeModal('favoritesModal')" class="text-gray-400 hover:text-white px-2 py-1">✕</button>
+      </div>
+      <div id="favoritesList" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Modal Alertas -->
+  <div id="alertsModal" class="hidden fixed inset-0 z-50 flex items-end md:items-center justify-center">
+    <div onclick="closeModal('alertsModal')" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <div class="relative w-full md:max-w-lg bg-[#111827] border-t md:border border-gray-700 rounded-t-3xl md:rounded-2xl p-5 max-h-[82vh] overflow-y-auto space-y-4">
+      <div class="w-12 h-1.5 bg-gray-700 rounded-full mx-auto mb-1 md:hidden"></div>
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-white">🔔 Alertas de Preço</h2>
+        <button onclick="closeModal('alertsModal')" class="text-gray-400 hover:text-white px-2 py-1">✕</button>
+      </div>
+      <form id="alertForm" class="bg-gray-900 border border-gray-800 rounded-xl p-3.5 space-y-3">
+        <input id="alertModel" required type="text" placeholder="Ex.: Kingston NV3 1TB" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-3 py-2.5 text-sm text-white outline-none focus:border-cyan-500" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="alertPrice" required type="number" min="100" max="1000" step="10" placeholder="Preço alvo (R$)" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-3 py-2.5 text-sm text-white outline-none focus:border-cyan-500" />
+          <select id="alertGen" class="w-full bg-gray-950 border border-gray-700 rounded-lg px-3 py-2.5 text-sm text-white outline-none">
+            <option value="Qualquer Gen">Qualquer Gen</option>
+            <option value="Gen 3">Gen 3</option>
+            <option value="Gen 4">Gen 4</option>
+            <option value="Gen 5">Gen 5</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold text-sm py-2.5 rounded-lg min-h-[44px]">Criar Alerta</button>
+      </form>
+      <div id="alertsList" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- Barra de Navegação Inferior (Mobile) -->
+  <nav class="bottom-nav fixed bottom-0 left-0 right-0 z-40 bg-[#0b0f19]/95 backdrop-blur-md border-t border-gray-800 grid grid-cols-5 px-1 pt-2">
+    <button onclick="window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center justify-center gap-0.5 text-cyan-400 min-h-[44px]">
+      <span class="text-lg leading-none">🏠</span>
+      <span class="text-[10px] font-medium">Ofertas</span>
+    </button>
+    <button onclick="document.getElementById('searchInput').focus();window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center justify-center gap-0.5 text-gray-400 min-h-[44px]">
+      <span class="text-lg leading-none">🔍</span>
+      <span class="text-[10px] font-medium">Buscar</span>
+    </button>
+    <button onclick="openFilterDrawer()" class="flex flex-col items-center justify-center gap-0.5 text-gray-400 min-h-[44px]">
+      <span class="text-lg leading-none">⚙️</span>
+      <span class="text-[10px] font-medium">Filtros</span>
+    </button>
+    <button onclick="openModal('favoritesModal')" class="flex flex-col items-center justify-center gap-0.5 text-gray-400 min-h-[44px]">
+      <span class="text-lg leading-none">★</span>
+      <span class="text-[10px] font-medium">Favoritos</span>
+    </button>
+    <button onclick="openModal('alertsModal')" class="flex flex-col items-center justify-center gap-0.5 text-gray-400 min-h-[44px]">
+      <span class="text-lg leading-none">🔔</span>
+      <span class="text-[10px] font-medium">Alertas</span>
+    </button>
+  </nav>
+
+  <script>
+    // PWA dinâmico (ícone SVG + manifest via Blob URL)
+    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0b0f19"/><rect x="86" y="156" width="340" height="200" rx="28" fill="#111827" stroke="#06b6d4" stroke-width="20"/><rect x="136" y="216" width="44" height="80" rx="8" fill="#10b981"/><rect x="206" y="216" width="44" height="80" rx="8" fill="#10b981"/><path d="M292 228h84M292 284h58" stroke="#06b6d4" stroke-width="20" stroke-linecap="round"/></svg>`;
+    const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+    const linkIcon = document.createElement('link');
+    linkIcon.rel = 'apple-touch-icon';
+    linkIcon.href = iconUrl;
+    document.head.appendChild(linkIcon);
+
+    const manifest = {
+      name: 'NVMe Radar BR',
+      short_name: 'NVMe Radar',
+      description: 'Radar de promoções de SSD NVMe 500 GB a 1 TB até R$ 500',
+      start_url: './',
+      display: 'standalone',
+      background_color: '#0b0f19',
+      theme_color: '#0b0f19',
+      icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(manifestLink);
+
+    // Splash fade-out
+    window.addEventListener('load', () => {
+      setTimeout(() => document.getElementById('pwaSplash').classList.add('hide'), 450);
+    });
+
+    // Captura de instalação PWA
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').classList.remove('hidden');
+      document.getElementById('btnHeaderInstall').classList.remove('hidden');
+    });
+    async function triggerInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBanner').classList.add('hidden');
+    }
+    document.getElementById('btnInstallConfirm').addEventListener('click', triggerInstall);
+    document.getElementById('btnHeaderInstall').addEventListener('click', triggerInstall);
+    document.getElementById('btnInstallDismiss').addEventListener('click', () => {
+      document.getElementById('installBanner').classList.add('hidden');
+    });
+
+    // Base de ofertas de referência
+    const offers = [
+      { id: 1, name: 'Kingston NV3 1TB', brand: 'Kingston', capacity: 1000, gen: 'Gen 4', price: 399.90, oldPrice: 529.90, read: 6000, write: 4000, tbw: 320, store: 'KaBuM!', url: 'https://www.kabum.com.br/busca/kingston-nv3-1tb' },
+      { id: 2, name: 'Kingston NV3 500GB', brand: 'Kingston', capacity: 500, gen: 'Gen 4', price: 249.90, oldPrice: 329.90, read: 5000, write: 3000, tbw: 160, store: 'Amazon BR', url: 'https://www.amazon.com.br/s?k=kingston+nv3+500gb' },
+      { id: 3, name: 'WD Green SN350 1TB', brand: 'Western Digital', capacity: 1000, gen: 'Gen 3', price: 359.90, oldPrice: 469.90, read: 3200, write: 2500, tbw: 100, store: 'Pichau', url: 'https://www.pichau.com.br/search?q=sn350+1tb' },
+      { id: 4, name: 'WD Blue SN580 1TB', brand: 'Western Digital', capacity: 1000, gen: 'Gen 4', price: 449.90, oldPrice: 579.90, read: 4150, write: 4150, tbw: 600, store: 'Terabyte', url: 'https://www.terabyteshop.com.br/busca?str=sn580+1tb' },
+      { id: 5, name: 'WD Blue SN580 500GB', brand: 'Western Digital', capacity: 500, gen: 'Gen 4', price: 279.90, oldPrice: 369.90, read: 4000, write: 3600, tbw: 300, store: 'KaBuM!', url: 'https://www.kabum.com.br/busca/sn580-500gb' },
+      { id: 6, name: 'Crucial P3 Plus 1TB', brand: 'Crucial', capacity: 1000, gen: 'Gen 4', price: 429.90, oldPrice: 549.90, read: 5000, write: 3600, tbw: 220, store: 'Amazon BR', url: 'https://www.amazon.com.br/s?k=crucial+p3+plus+1tb' },
+      { id: 7, name: 'ADATA Legend 710 512GB', brand: 'ADATA', capacity: 512, gen: 'Gen 3', price: 219.90, oldPrice: 289.90, read: 2400, write: 1800, tbw: 130, store: 'Mercado Livre', url: 'https://lista.mercadolivre.com.br/adata-legend-710-512gb' },
+      { id: 8, name: 'ADATA Legend 800 1TB', brand: 'ADATA', capacity: 1000, gen: 'Gen 4', price: 389.90, oldPrice: 499.90, read: 3500, write: 2800, tbw: 600, store: 'Pichau', url: 'https://www.pichau.com.br/search?q=legend+800+1tb' },
+      { id: 9, name: 'Lexar NM620 512GB', brand: 'Lexar', capacity: 512, gen: 'Gen 3', price: 229.90, oldPrice: 299.90, read: 3500, write: 2400, tbw: 250, store: 'Terabyte', url: 'https://www.terabyteshop.com.br/busca?str=lexar+nm620+512gb' },
+      { id: 10, name: 'Corsair MP600 Core XT 1TB', brand: 'Corsair', capacity: 1000, gen: 'Gen 4', price: 489.90, oldPrice: 649.90, read: 5000, write: 3500, tbw: 250, store: 'KaBuM!', url: 'https://www.kabum.com.br/busca/mp600-core-xt-1tb' },
+      { id: 11, name: 'TeamGroup MP44L 1TB', brand: 'TeamGroup', capacity: 1000, gen: 'Gen 4', price: 419.90, oldPrice: 529.90, read: 5000, write: 4500, tbw: 600, store: 'Mercado Livre', url: 'https://lista.mercadolivre.com.br/teamgroup-mp44l-1tb' },
+      { id: 12, name: 'Kingston NV2 500GB', brand: 'Kingston', capacity: 500, gen: 'Gen 4', price: 234.90, oldPrice: 319.90, read: 3500, write: 2100, tbw: 160, store: 'Amazon BR', url: 'https://www.amazon.com.br/s?k=kingston+nv2+500gb' }
+    ];
+
+    const state = {
+      search: '',
+      capacity: 'all',
+      gen: 'all',
+      store: 'all',
+      maxPrice: 500,
+      sort: 'price-asc',
+      favorites: JSON.parse(localStorage.getItem('nvme_favs') || '[]'),
+      alerts: JSON.parse(localStorage.getItem('nvme_alerts') || '[]')
+    };
+
+    const stores = ['all', ...new Set(offers.map(o => o.store))];
+
+    function buildFilterControls(suffix) {
+      return `
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-gray-400">Preço máximo</span>
+            <span id="priceLabel_${suffix}" class="font-bold text-cyan-400">R$ ${state.maxPrice}</span>
+          </div>
+          <input type="range" min="150" max="500" step="10" value="${state.maxPrice}"
+            oninput="updateMaxPrice(this.value)"
+            class="w-full accent-cyan-500 cursor-pointer" />
+          <div class="flex justify-between text-[10px] text-gray-500 mt-1"><span>R$ 150</span><span>R$ 500</span></div>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1.5">Capacidade</label>
+          <select onchange="updateFilter('capacity', this.value)" class="filter-capacity w-full bg-gray-950 border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+            <option value="all">Todas (500 GB – 1 TB)</option>
+            <option value="500">500 / 512 GB</option>
+            <option value="1000">1 TB</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1.5">Geração PCIe</label>
+          <select onchange="updateFilter('gen', this.value)" class="filter-gen w-full bg-gray-950 border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+            <option value="all">Todas as gerações</option>
+            <option value="Gen 3">PCIe Gen 3</option>
+            <option value="Gen 4">PCIe Gen 4</option>
+            <option value="Gen 5">PCIe Gen 5</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-400 mb-1.5">Loja</label>
+          <select onchange="updateFilter('store', this.value)" class="filter-store w-full bg-gray-950 border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+            ${stores.map(s => `<option value="${s}">${s === 'all' ? 'Todas as lojas' : s}</option>`).join('')}
+          </select>
+        </div>
+      `;
+    }
+
+    document.getElementById('desktopFiltersMount').innerHTML = buildFilterControls('d');
+    document.getElementById('mobileFiltersMount').innerHTML = buildFilterControls('m');
+
+    function fmtBRL(v) {
+      return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function updateMaxPrice(val) {
+      state.maxPrice = Number(val);
+      document.querySelectorAll('[id^="priceLabel_"]').forEach(el => el.textContent = 'R$ ' + state.maxPrice);
+      document.querySelectorAll('input[type="range"]').forEach(el => el.value = state.maxPrice);
+      render();
+    }
+
+    function updateFilter(key, val) {
+      state[key] = val;
+      document.querySelectorAll('.filter-' + key).forEach(el => el.value = val);
+      syncChips();
+      render();
+    }
+
+    function resetFilters() {
+      state.search = '';
+      state.capacity = 'all';
+      state.gen = 'all';
+      state.store = 'all';
+      state.maxPrice = 500;
+      state.sort = 'price-asc';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('sortSelect').value = state.sort;
+      document.getElementById('sortSelectMobile').value = state.sort;
+      document.querySelectorAll('.filter-capacity, .filter-gen, .filter-store').forEach(el => el.value = 'all');
+      updateMaxPrice(500);
+      syncChips();
+      render();
+    }
+
+    function syncChips() {
+      document.querySelectorAll('.quick-chip').forEach(btn => {
+        const c = btn.dataset.chip;
+        let active = false;
+        if (c === 'all' && state.capacity === 'all' && state.gen === 'all' && state.maxPrice === 500) active = true;
+        if (c === '500' && state.capacity === '500') active = true;
+        if (c === '1000' && state.capacity === '1000') active = true;
+        if (c === 'Gen 4' && state.gen === 'Gen 4') active = true;
+        if (c === 'Gen 3' && state.gen === 'Gen 3') active = true;
+        if (c === 'under350' && state.maxPrice === 350) active = true;
+        btn.className = active
+          ? 'quick-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition bg-cyan-500 text-gray-950 border-cyan-400'
+          : 'quick-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition bg-gray-900 text-gray-300 border-gray-800';
+      });
+    }
+
+    document.querySelectorAll('.quick-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const c = btn.dataset.chip;
+        if (c === 'all') return resetFilters();
+        if (c === '500' || c === '1000') {
+          state.capacity = state.capacity === c ? 'all' : c;
+          document.querySelectorAll('.filter-capacity').forEach(el => el.value = state.capacity);
+        } else if (c === 'Gen 4' || c === 'Gen 3') {
+          state.gen = state.gen === c ? 'all' : c;
+          document.querySelectorAll('.filter-gen').forEach(el => el.value = state.gen);
+        } else if (c === 'under350') {
+          updateMaxPrice(state.maxPrice === 350 ? 500 : 350);
+          return syncChips();
+        }
+        syncChips();
+        render();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value.trim().toLowerCase();
+      render();
+    });
+    document.getElementById('sortSelect').addEventListener('change', (e) => {
+      state.sort = e.target.value;
+      document.getElementById('sortSelectMobile').value = state.sort;
+      render();
+    });
+    document.getElementById('sortSelectMobile').addEventListener('change', (e) => {
+      state.sort = e.target.value;
+      document.getElementById('sortSelect').value = state.sort;
+      render();
+    });
+
+    function toggleFav(id) {
+      if (state.favorites.includes(id)) {
+        state.favorites = state.favorites.filter(x => x !== id);
+      } else {
+        state.favorites.push(id);
+      }
+      localStorage.setItem('nvme_favs', JSON.stringify(state.favorites));
+      render();
+      renderFavorites();
+    }
+
+    function renderFavorites() {
+      const list = document.getElementById('favoritesList');
+      const favItems = offers.filter(o => state.favorites.includes(o.id));
+      document.getElementById('favCount').textContent = favItems.length;
+      if (!favItems.length) {
+        list.innerHTML = '<p class="text-sm text-gray-400 text-center py-6">Você ainda não favoritou nenhum SSD.</p>';
+        return;
+      }
+      list.innerHTML = favItems.map(o => `
+        <div class="bg-gray-900 border border-gray-800 rounded-xl p-3 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold text-white">${o.name}</p>
+            <p class="text-xs text-gray-400">${o.store} • ${fmtBRL(o.price)}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="${o.url}" target="_blank" rel="noopener" class="text-xs bg-cyan-500 text-gray-950 font-semibold px-3 py-1.5 rounded-lg">Ver</a>
+            <button onclick="toggleFav(${o.id})" class="text-xs text-red-400 px-2 py-1">Remover</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAlerts() {
+      const list = document.getElementById('alertsList');
+      document.getElementById('alertCount').textContent = state.alerts.length;
+      if (!state.alerts.length) {
+        list.innerHTML = '<p class="text-xs text-gray-500 text-center py-3">Nenhum alerta criado ainda.</p>';
+        return;
+      }
+      list.innerHTML = state.alerts.map((a, idx) => `
+        <div class="bg-gray-900 border border-gray-800 rounded-xl p-3 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-medium text-white">${a.model}</p>
+            <p class="text-xs text-emerald-400">Alvo: até ${fmtBRL(Number(a.price))} • ${a.gen}</p>
+          </div>
+          <button onclick="removeAlert(${idx})" class="text-xs text-red-400 px-2 py-1">Excluir</button>
+        </div>
+      `).join('');
+    }
+
+    function removeAlert(idx) {
+      state.alerts.splice(idx, 1);
+      localStorage.setItem('nvme_alerts', JSON.stringify(state.alerts));
+      renderAlerts();
+    }
+
+    document.getElementById('alertForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.alerts.push({
+        model: document.getElementById('alertModel').value.trim(),
+        price: document.getElementById('alertPrice').value,
+        gen: document.getElementById('alertGen').value
+      });
+      localStorage.setItem('nvme_alerts', JSON.stringify(state.alerts));
+      e.target.reset();
+      renderAlerts();
+    });
+
+    function openFilterDrawer() { document.getElementById('filterDrawer').classList.remove('hidden'); }
+    function closeFilterDrawer() { document.getElementById('filterDrawer').classList.add('hidden'); }
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      if (id === 'favoritesModal') renderFavorites();
+      if (id === 'alertsModal') renderAlerts();
+    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function render() {
+      let activeCount = 0;
+      if (state.capacity !== 'all') activeCount++;
+      if (state.gen !== 'all') activeCount++;
+      if (state.store !== 'all') activeCount++;
+      if (state.maxPrice < 500) activeCount++;
+      const badge = document.getElementById('activeFilterBadge');
+      if (activeCount > 0) {
+        badge.textContent = activeCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      let filtered = offers.filter(o => {
+        if (o.price > state.maxPrice) return false;
+        if (state.capacity === '500' && o.capacity >= 1000) return false;
+        if (state.capacity === '1000' && o.capacity < 1000) return false;
+        if (state.gen !== 'all' && o.gen !== state.gen) return false;
+        if (state.store !== 'all' && o.store !== state.store) return false;
+        if (state.search) {
+          const hay = `${o.name} ${o.brand} ${o.store} ${o.gen} ${o.capacity}gb`.toLowerCase();
+          if (!hay.includes(state.search)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (state.sort === 'price-asc') return a.price - b.price;
+        if (state.sort === 'cpg-asc') return (a.price / a.capacity) - (b.price / b.capacity);
+        if (state.sort === 'discount-desc') return ((b.oldPrice - b.price) / b.oldPrice) - ((a.oldPrice - a.price) / a.oldPrice);
+        if (state.sort === 'read-desc') return b.read - a.read;
+        return 0;
+      });
+
+      document.getElementById('kpiCount').textContent = filtered.length;
+      if (filtered.length) {
+        const minP = Math.min(...filtered.map(o => o.price));
+        const bestCpg = Math.min(...filtered.map(o => o.price / o.capacity));
+        const avgDisc = filtered.reduce((acc, o) => acc + ((o.oldPrice - o.price) / o.oldPrice) * 100, 0) / filtered.length;
+        document.getElementById('kpiMinPrice').textContent = fmtBRL(minP);
+        document.getElementById('kpiBestCpg').textContent = fmtBRL(bestCpg);
+        document.getElementById('kpiAvgDiscount').textContent = Math.round(avgDisc) + '%';
+      } else {
+        document.getElementById('kpiMinPrice').textContent = '—';
+        document.getElementById('kpiBestCpg').textContent = '—';
+        document.getElementById('kpiAvgDiscount').textContent = '—';
+      }
+
+      const grid = document.getElementById('offersGrid');
+      const empty = document.getElementById('emptyState');
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(o => {
+        const disc = Math.round(((o.oldPrice - o.price) / o.oldPrice) * 100);
+        const cpg = (o.price / o.capacity);
+        const isFav = state.favorites.includes(o.id);
+        return `
+          <article class="bg-gray-900/90 border border-gray-800 hover:border-cyan-500/40 rounded-2xl p-4 flex flex-col justify-between transition">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/20">${o.gen}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-gray-800 text-gray-300">${o.capacity >= 1000 ? '1 TB' : o.capacity + ' GB'}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">-${disc}%</span>
+                </div>
+                <button onclick="toggleFav(${o.id})" aria-label="Favoritar" class="text-lg leading-none ${isFav ? 'text-amber-400' : 'text-gray-600 hover:text-gray-300'} transition">★</button>
+              </div>
+              <h3 class="text-base font-bold text-white mt-2.5">${o.name}</h3>
+              <p class="text-xs text-gray-400 mt-0.5">${o.brand} • ${o.store}</p>
+
+              <div class="grid grid-cols-3 gap-2 mt-3 text-center bg-gray-950/60 rounded-xl p-2 border border-gray-800/70">
+                <div>
+                  <p class="text-[10px] text-gray-500">Leitura</p>
+                  <p class="text-xs font-semibold text-gray-200">${o.read} MB/s</p>
+                </div>
+                <div>
+                  <p class="text-[10px] text-gray-500">Escrita</p>
+                  <p class="text-xs font-semibold text-gray-200">${o.write} MB/s</p>
+                </div>
+                <div>
+                  <p class="text-[10px] text-gray-500">TBW</p>
+                  <p class="text-xs font-semibold text-gray-200">${o.tbw}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-gray-800/80">
+              <div class="flex items-baseline justify-between gap-2 mb-3">
+                <div>
+                  <p class="text-[11px] text-gray-500 line-through">${fmtBRL(o.oldPrice)}</p>
+                  <p class="text-2xl font-extrabold text-emerald-400 leading-tight">${fmtBRL(o.price)}</p>
+                </div>
+                <span class="text-xs font-medium text-cyan-300 bg-cyan-500/10 px-2.5 py-1 rounded-lg">${fmtBRL(cpg)}/GB</span>
+              </div>
+              <a href="${o.url}" target="_blank" rel="noopener" class="w-full inline-flex items-center justify-center bg-cyan-500 hover:bg-cyan-400 text-gray-950 font-bold text-sm py-2.5 rounded-xl min-h-[44px] transition">
+                Buscar na ${o.store} →
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    renderFavorites();
+    renderAlerts();
+    render();
+  </script>
+</body>
+</html>
